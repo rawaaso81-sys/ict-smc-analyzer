@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICT + SMC AI Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
+main{max-width:600px;margin:auto;background:#1b293b;padding:22px;border-radius:18px}
+h1{text-align:center;color:#60a5fa}
+p{line-height:1.8;color:#cbd5e1}
+label{display:block;margin:15px 0 8px}
+input,select,button{width:100%;padding:14px;border-radius:10px;font-size:16px}
+input,select{background:#0f172a;color:white;border:1px solid #475569}
+button{margin-top:20px;background:#2563eb;color:white;border:0;font-weight:bold}
+#result{white-space:pre-wrap;line-height:1.9;background:#0f172a;padding:15px;border-radius:12px;margin-top:20px;display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>ICT + SMC AI</h1>
+<p>وێنەی چارتەکەت بار بکە و بە زیرەکی دەستکرد شیکاری بکە.</p>
+
+<label>بازاڕ</label>
+<input id="market" placeholder="XAUUSD / EURUSD / BTCUSD">
+
+<label>تایمفرەیم</label>
+<select id="timeframe">
+<option>M5</option>
+<option>M15</option>
+<option>M30</option>
+<option>H1</option>
+<option>H4</option>
+<option>D1</option>
+<option>W1</option>
+</select>
+
+<label>وێنەی چارت</label>
+<input type="file" id="chart" accept="image/png,image/jpeg,image/webp">
+
+<button id="go" onclick="analyze()">شیکاری بکە</button>
+<div id="result"></div>
+<p>تێبینی: سیگناڵ دڵنیایی لە قازانج نادات. پێش مامەڵە پشتڕاستکردنەوە بکە.</p>
+</main>
+
+<script>
+async function analyze(){
+const file=document.getElementById("chart").files[0];
+const result=document.getElementById("result");
+const btn=document.getElementById("go");
+if(!file){alert("تکایە وێنەی چارت هەڵبژێرە");return;}
+const data=new FormData();
+data.append("chart",file);
+data.append("market",document.getElementById("market").value||"Unknown");
+data.append("timeframe",document.getElementById("timeframe").value);
+btn.disabled=true;
+btn.textContent="شیکاری دەکرێت...";
+result.style.display="block";
+result.textContent="تکایە چاوەڕێ بکە...";
+try{
+const response=await fetch("/api/analyze",{method:"POST",body:data});
+const answer=await response.json();
+result.textContent=answer.result||answer.error||"هیچ وەڵامێک نەهاتەوە";
+}catch(e){
+result.textContent="پەیوەندی بە سێرڤەرەوە نەکرا.";
+}
+btn.disabled=false;
+btn.textContent="شیکاری بکە";
+}
+</script>
+</body>
+</html>
